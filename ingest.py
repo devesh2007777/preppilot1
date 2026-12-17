@@ -7,7 +7,7 @@ from sentence_transformers import SentenceTransformer
 
 DATA_DIR = Path("data")
 INDEX_DIR = Path("index")
-CHUNK_SIZE = 800
+CHUNK_SIZE = 400
 OVERLAP = 150
 
 def chunk_text(text, size = CHUNK_SIZE, overlap = OVERLAP):
