@@ -10,6 +10,15 @@ INDEX_DIR = Path("index")
 CHUNK_SIZE = 400
 OVERLAP = 150
 
+def chunks_from_pdf(pdf, name):
+    cards = []
+    reader = PdfReader(pdf)
+    for page_num, page in enumerate(reader.pages, start = 1):
+        text = (page.extract_text() or "").strip()
+        for piece in chunk_text(text):
+            cards.append({"text" : piece, "source" : name, "page" : page_num})
+    return cards    
+
 def chunk_text(text, size = CHUNK_SIZE, overlap = OVERLAP):
     chunks = []
     start = 0
@@ -22,11 +31,7 @@ def chunk_text(text, size = CHUNK_SIZE, overlap = OVERLAP):
 def load_chunks():
     all_chunks = []
     for pdf_path in DATA_DIR.glob("*.pdf"):
-        reader = PdfReader(pdf_path)
-        for page_num, page in enumerate(reader.pages, start = 1):
-            text = (page.extract_text() or "").strip()
-            for piece in chunk_text(text):
-                all_chunks.append({"text": piece, "source": pdf_path.name, "page": page_num})
+        all_chunks += chunks_from_pdf(pdf_path, pdf_path.name)
     return all_chunks
 
 

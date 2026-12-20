@@ -13,18 +13,25 @@ client = Groq(api_key=os.getenv("GROQ_API_KEY"))
 
 embedder = SentenceTransformer("all-MiniLM-L6-v2")
 
-embeddings = np.load("index/embeddings.npy")
-with open("index/chunks.json", encoding="utf-8") as f:
-    chunks = json.load(f)
+try:
+    embeddings = np.load("index/embeddings.npy")
+    with open("index/chunks.json", encoding="utf-8") as f:
+        chunks = json.load(f)
+except FileNotFoundError:
+    embeddings, chunks - None, []
 
-def retrieve(question, k = 4):
-    q = embedder.encode([question], normalize_embeddings=True)[0]
-    scores = embeddings @ q
+def retrieve(question, k = 4, emb = None, cards = None):
+    emb = embeddings if emb is None else emb
+    cards = chunks if cards is None else cards
+
+    q = embedder.encode([question], normalize_embeddings = True)[0]
+    scores = emb @ q
     top = np.argsort(scores)[::-1][:k]
-    return [(chunks[i], float(scores[i])) for i in top]
+    return [(cards[i], float(scores[i])) for i in top]
+    
 
-def answer(question):
-    hits = retrieve(question)
+def answer(question, emb = None, cards = None):
+    hits = retrieve(question, emb = emb, cards = cards)
 
     context = "\n\n".join(f"[{n}] ({c['source']}, p.{c['page']})\n {c['text']}"
                           for n, (c, _) in enumerate(hits, start = 1))
