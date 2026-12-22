@@ -25,15 +25,15 @@ TESTS = [
 ]
 
 
-hits = 0
-hits_at_1 = 0
+if __name__ == "__main__":   # NEW: run the test only when eval.py itself is run
+    hits = 0
+    hits_at_1 = 0
+    for question, right_pages in TESTS:
+        found_pages = [c["page"] for c, _ in retrieve(question)]
+        passed = any(p in right_pages for p in found_pages)
+        hits += passed
+        hits_at_1 += found_pages[0] in right_pages
+        print(f"{'PASS' if passed else 'FAIL'}  want {sorted(right_pages)}  got {found_pages}  | {question}")
 
-for question, right_pages in TESTS:
-    found_pages = [c["page"] for c, _ in retrieve(question)]
-    passed = any(p in right_pages for p in found_pages)
-    hits += passed
-    hits_at_1 += found_pages[0] in right_pages
-    print(f"{'pass' if passed else 'fail'} want {sorted(right_pages)} got {found_pages} | {question}")
-
-print(f"\nHit rate @1: {hits_at_1}/{len(TESTS)} = {hits_at_1 / len(TESTS):.0%}")
-print(f"\nhit rate @4: {hits}/{len(TESTS)} = {hits / len(TESTS):.0%}")
+    print(f"\nHit rate @1: {hits_at_1}/{len(TESTS)} = {hits_at_1 / len(TESTS):.0%}")
+    print(f"Hit rate @4: {hits}/{len(TESTS)} = {hits / len(TESTS):.0%}")

@@ -1,5 +1,6 @@
 # PrepPilot
-<One line: what this app does>
+<Upload any PDF of notes and ask questions. Every answer cites the page it came from,
+and it says "Not in my notes" instead of guessing.>
 
 ## How it works
 1. `ingest.py`: <what it does to the PDF, in your words>
@@ -19,3 +20,11 @@ python ask.py
 
 ## What I learned
 <2 lines: e.g. why chunks overlap, why the top score is not always the best card>
+
+
+
+
+
+
+
+
