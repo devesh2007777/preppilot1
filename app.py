@@ -2,6 +2,7 @@ import streamlit as st
 
 from ask import answer, embedder
 from ingest import chunks_from_pdf
+from search import search_upload
 
 st.title("Preppilot")
 st.caption("upload your notes, ask questions about your notes. Every answer cites the page it came from.")
@@ -35,7 +36,8 @@ if st.button("ask"):
         st.warning("type a ques first")
     else:
         with st.spinner("searching your notes.."):
-            text, hits = answer(question, emb, cards)
+            hits = search_upload(question, emb, cards)
+            text, hits = answer(question, hits = hits)
         st.markdown(text)
         st.subheader("sources")
         for n, (c, score) in enumerate(hits, start = 1):

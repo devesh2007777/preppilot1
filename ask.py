@@ -30,8 +30,9 @@ def retrieve(question, k = 4, emb = None, cards = None):
     return [(cards[i], float(scores[i])) for i in top]
     
 
-def answer(question, emb = None, cards = None):
-    hits = retrieve(question, emb = emb, cards = cards)
+def answer(question, emb = None, cards = None, hits = None):
+    if hits is None:
+        hits = retrieve(question, emb = emb, cards = cards)
 
     context = "\n\n".join(f"[{n}] ({c['source']}, p.{c['page']})\n {c['text']}"
                           for n, (c, _) in enumerate(hits, start = 1))

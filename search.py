@@ -47,3 +47,15 @@ def search(question, method = "hybrid", k = 4):
         if method == "rerank":
             order = rerank(question, order[:10])
     return [chunks[i] for i in order[:k]]
+
+def search_upload(question, emb, cards, k = 4):
+    q = embedder.encode([question], normalize_embeddings=True)[0]
+    by_meaning = list(np.argsort(emb @ q)[::-1])
+
+    keyword_index = BM25Okapi([tokenize(c["text"]) for c in cards])
+    by_words = list(np.argsort(keyword_index.get_scores(tokenize(question)))[::-1])
+
+    top10 = rrf([by_meaning, by_words])[:10]
+    scores = reranker.predict([(question, cards[i]["text"]) for i in top10])
+    best = np.argsort(scores)[::-1][:k]
+    return [(cards[top10[j]], float(scores[j])) for j in best]
